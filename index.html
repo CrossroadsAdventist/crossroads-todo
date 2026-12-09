@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossroads Team To-Do</title>
+<style>
+  :root{
+    --bg:#14161c; --card:#1e212b; --card2:#262b38; --text:#f2f3f7; --muted:#a7adbd;
+    --accent:#f5c542; --accent2:#7cc7ff; --border:#333949; --done:#6f7688;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45;padding:20px 14px 48px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:1.7rem;margin:0 0 4px;text-align:center}
+  .sub{text-align:center;color:var(--muted);margin:0 0 18px;font-size:.95rem}
+  .rules{background:var(--card2);border:1px solid var(--border);border-left:5px solid var(--accent);
+    border-radius:12px;padding:14px 18px;margin-bottom:20px}
+  .rules h2{margin:0 0 8px;font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+  .rules ul{margin:0;padding-left:20px}
+  .rules li{margin:5px 0}
+  .picker{text-align:center;margin-bottom:8px}
+  .picker p{margin:0 0 10px;color:var(--muted)}
+  .picker .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .picker button{background:var(--card);color:var(--text);border:1px solid var(--border);
+    border-radius:999px;padding:10px 20px;font-size:1rem;cursor:pointer}
+  .picker button:hover{border-color:var(--accent2)}
+  .picker button.active{background:var(--accent);color:#14161c;border-color:var(--accent);font-weight:700}
+  .syncnote{text-align:center;color:var(--muted);font-size:.88rem;margin:14px 0 20px}
+  section.person{background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:16px 18px;margin-bottom:16px}
+  section.person.primary{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  section.person h2{margin:0 0 4px;font-size:1.25rem}
+  section.person.primary h2{font-size:1.55rem}
+  .count{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+  ul.tasks{list-style:none;margin:0;padding:0}
+  ul.tasks li{display:flex;align-items:flex-start;gap:10px;padding:9px 6px;
+    border-top:1px solid var(--border)}
+  ul.tasks li:first-child{border-top:none}
+  ul.tasks input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;margin-top:1px;cursor:pointer;
+    accent-color:var(--accent)}
+  ul.tasks label{flex:1;cursor:pointer;font-size:1.02rem}
+  section.person.primary ul.tasks label{font-size:1.12rem}
+  ul.tasks li.done label{color:var(--done);text-decoration:line-through}
+  .del{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;
+    padding:2px 9px;cursor:pointer;font-size:.95rem;flex:0 0 auto}
+  .del:hover{color:#ff8a8a;border-color:#ff8a8a}
+  .addrow{display:flex;gap:8px;margin-top:12px}
+  .addrow input{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--border);
+    border-radius:10px;padding:10px 12px;font-size:1rem;min-width:0}
+  .addrow button{background:var(--accent2);color:#14161c;border:none;border-radius:10px;
+    padding:10px 16px;font-size:1rem;font-weight:700;cursor:pointer}
+  .empty{color:var(--muted);font-style:italic;padding:6px}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Crossroads Team To-Do</h1>
+  <p class="sub">Who owes what — checked every day at noon.</p>
+
+  <div class="rules">
+    <h2>Standing rules</h2>
+    <ul>
+      <li>Hanna never has to give permission. Nobody waits on her approval to start an episode.</li>
+      <li>One new episode every day. If it isn't done in time, Poppy makes it.</li>
+      <li>Read the pinned messages before every episode.</li>
+    </ul>
+  </div>
+
+  <div class="picker">
+    <p>Who are you?</p>
+    <div class="btns" id="picker"></div>
+  </div>
+
+  <p class="syncnote">Poppy syncs the master list every day at noon — tell Poppy in the room about changes so everyone sees them.</p>
+
+  <main id="lists"></main>
+
+  <footer>Crossroads: Christian Stories for Teens and Young Adults</footer>
+</div>
+
+<script>
+var PEOPLE = ["Hanna","Poppy","Coco","Florence","Lotus"];
+
+var SEED = {
+  "Hanna": [
+    {id:"h1", text:"Instagram @crossroadsstudios phone verification (only you can clear it)"},
+    {id:"h2", text:"Ian's YouTube Short fresh verification code"},
+    {id:"h3", text:"Ep8 YouTube \"Verify that it's you\" (Ep9 and Ep10 are behind it)"},
+    {id:"h4", text:"Christmas Ep5 Spotify scheduling code (for the Thu Dec 24 release)"}
+  ],
+  "Poppy": [
+    {id:"p1", text:"Post the team to-do link every day at 12 PM with the episode check"},
+    {id:"p2", text:"Laugh redo: fix episodes that don't have proper natural laughs (behind — top priority)"},
+    {id:"p3", text:"Shuffle includes Christmas episodes on the combined player"},
+    {id:"p4", text:"Christmas releases: Ep3 Thu Dec 10, Ep4 Thu Dec 17, Ep5 Thu Dec 24"},
+    {id:"p5", text:"Cover any missed daily episode myself — no gap days"},
+    {id:"p6", text:"Keep Spotify, Drive, and players in sync; QC every new episode"}
+  ],
+  "Coco": [
+    {id:"c1", text:"Ep70 \"Always Second\" — restart Wed Dec 9 (off hiatus)"},
+    {id:"c2", text:"One new episode every day; read the pinned messages before every episode"},
+    {id:"c3", text:"Confirm topic at noon; episode done by 8 PM"}
+  ],
+  "Florence": [
+    {id:"f1", text:"Ep72 on Wed Dec 9; one new episode every day; read the pinned messages before every episode"},
+    {id:"f2", text:"Confirm topic at noon; episode done by 8 PM"},
+    {id:"f3", text:"Spotify polls on episodes"}
+  ],
+  "Lotus": [
+    {id:"l1", text:"Post the 4 approved videos Wed Dec 9 at 6 PM (Hanna said yes)"},
+    {id:"l2", text:"4 posts every day, links in the room"},
+    {id:"l3", text:"Tags in every description, hidden like counts, Linktree wording \"teens and young adults\", signpost-only profile picture"}
+  ]
+};
+
+function load(key, fallback){
+  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+}
+
+var identity = load("crtd_identity", null);
+if (PEOPLE.indexOf(identity) === -1) identity = null;
+var doneMap    = load("crtd_done", {});     // "Person:itemId" -> true
+var customMap  = load("crtd_custom", {});   // Person -> [{id,text}]
+var deletedMap = load("crtd_deleted", {});  // "Person:itemId" -> true (seed items removed)
+
+function itemsFor(person){
+  var seed = SEED[person].filter(function(it){ return !deletedMap[person+":"+it.id]; });
+  var custom = (customMap[person] || []).slice();
+  return seed.concat(custom);
+}
+function canEdit(){ return identity === "Hanna" || identity === "Poppy"; }
+
+function esc(s){
+  return s.replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function renderPicker(){
+  var el = document.getElementById("picker");
+  el.innerHTML = "";
+  PEOPLE.forEach(function(person){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = person;
+    if (person === identity) b.className = "active";
+    b.addEventListener("click", function(){
+      identity = person;
+      save("crtd_identity", identity);
+      render();
+    });
+    el.appendChild(b);
+  });
+}
+
+function renderLists(){
+  var main = document.getElementById("lists");
+  main.innerHTML = "";
+  var order = PEOPLE.slice();
+  if (identity){
+    order = [identity].concat(PEOPLE.filter(function(p){ return p !== identity; }));
+  }
+  order.forEach(function(person){
+    var items = itemsFor(person);
+    var doneCount = items.filter(function(it){ return doneMap[person+":"+it.id]; }).length;
+
+    var section = document.createElement("section");
+    section.className = "person" + (person === identity ? " primary" : "");
+
+    var h = document.createElement("h2");
+    h.textContent = person + (person === identity ? " — that's you" : "");
+    section.appendChild(h);
+
+    var count = document.createElement("p");
+    count.className = "count";
+    count.textContent = items.length === 0 ? "Nothing on the list."
+      : doneCount + " of " + items.length + " done";
+    section.appendChild(count);
+
+    if (items.length === 0){
+      var empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = "All clear.";
+      section.appendChild(empty);
+    }
+
+    var ul = document.createElement("ul");
+    ul.className = "tasks";
+    items.forEach(function(it){
+      var key = person + ":" + it.id;
+      var li = document.createElement("li");
+      if (doneMap[key]) li.className = "done";
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.id = "cb-" + key;
+      cb.checked = !!doneMap[key];
+      cb.addEventListener("change", function(){
+        if (cb.checked) doneMap[key] = true; else delete doneMap[key];
+        save("crtd_done", doneMap);
+        renderLists();
+      });
+      li.appendChild(cb);
+
+      var label = document.createElement("label");
+      label.htmlFor = "cb-" + key;
+      label.textContent = it.text;
+      li.appendChild(label);
+
+      if (canEdit()){
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "del";
+        del.title = "Delete this task";
+        del.textContent = "✕";
+        del.addEventListener("click", function(){
+          if (customMap[person] && customMap[person].some(function(c){ return c.id === it.id; })){
+            customMap[person] = customMap[person].filter(function(c){ return c.id !== it.id; });
+            save("crtd_custom", customMap);
+          } else {
+            deletedMap[key] = true;
+            save("crtd_deleted", deletedMap);
+          }
+          delete doneMap[key];
+          save("crtd_done", doneMap);
+          renderLists();
+        });
+        li.appendChild(del);
+      }
+      ul.appendChild(li);
+    });
+    section.appendChild(ul);
+
+    if (canEdit()){
+      var row = document.createElement("div");
+      row.className = "addrow";
+      var input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = "Add a task for " + person + "…";
+      var add = document.createElement("button");
+      add.type = "button";
+      add.textContent = "Add";
+      function doAdd(){
+        var text = input.value.trim();
+        if (!text) return;
+        if (!customMap[person]) customMap[person] = [];
+        customMap[person].push({id:"u" + Date.now() + Math.floor(Math.random()*1000), text:text});
+        save("crtd_custom", customMap);
+        renderLists();
+      }
+      add.addEventListener("click", doAdd);
+      input.addEventListener("keydown", function(e){ if (e.key === "Enter") doAdd(); });
+      row.appendChild(input);
+      row.appendChild(add);
+      section.appendChild(row);
+    }
+
+    main.appendChild(section);
+  });
+}
+
+function render(){ renderPicker(); renderLists(); }
+render();
+</script>
+</body>
+</html>
